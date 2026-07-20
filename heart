@@ -26,13 +26,15 @@
 
 <script>
 (function () {
+  // ---- cấu hình (tương ứng các hằng số ở đầu file Python) ----
   const CANVAS_WIDTH = 780;
   const CANVAS_HEIGHT = 520;
   const CENTER_X = CANVAS_WIDTH / 2;
   const CENTER_Y = CANVAS_HEIGHT / 2;
   const IMAGE_ENLARGE = 11;
-  const HEART_COLOR = "#DB7093";
+  const HEART_COLOR = "#0EA5E9"; // xanh nước biển
 
+  // tương ứng heart_function(t, shrink_ratio)
   function heartFunction(t, shrinkRatio = IMAGE_ENLARGE) {
     let x = 13.14 * Math.pow(Math.sin(t), 3);
     let y = -(13.14 * Math.cos(t) - 4 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
@@ -43,6 +45,7 @@
     return [Math.trunc(x), Math.trunc(y)];
   }
 
+  // tương ứng scatter_inside(x, y, beta)
   function scatterInside(x, y, beta = 0.5201314) {
     const ratioX = -beta * Math.log(Math.random());
     const ratioY = -beta * Math.log(Math.random());
@@ -51,7 +54,7 @@
     return [x - dx, y - dy];
   }
 
-
+  // tương ứng shrink(x, y, ratio)
   function shrink(x, y, ratio) {
     const force = -1 / Math.pow((x - CENTER_X) ** 2 + (y - CENTER_Y) ** 2, 0.520);
     const dx = ratio * force * (x - CENTER_X);
@@ -59,6 +62,7 @@
     return [x - dx, y - dy];
   }
 
+  // tương ứng curve(p)
   function curve(p) {
     return 1.126 * (5 * Math.sin(3 * p)) / (4 * Math.PI);
   }
@@ -92,19 +96,21 @@
         }
       }
 
+      // mỗi điểm gốc sinh 3 điểm khuếch tán ở viền (edge diffusion)
       this.basePoints.forEach(([px, py]) => {
         for (let i = 0; i < 3; i++) {
           this.edgeDiffusionPoints.push(scatterInside(px, py, 0.1314));
         }
       });
 
-
+      // điểm khuếch tán ở giữa (center diffusion)
       for (let i = 0; i < 5200; i++) {
         const [px, py] = this.basePoints[Math.floor(Math.random() * this.basePoints.length)];
         this.centerDiffusionPoints.push(scatterInside(px, py, 0.18));
       }
     }
 
+    // tương ứng calc_position (bao gồm cả Heart.new_method)
     calcPosition(x, y, ratio) {
       const force = 1 / Math.pow((x - CENTER_X) ** 2 + (y - CENTER_Y) ** 2, 0.520);
       const dx = ratio * force * (x - CENTER_X) + (Math.floor(Math.random() * 7) - 2);   // randint(-2,4)
@@ -119,7 +125,7 @@
       const allPoints = [];
       const haloSeen = new Set();
 
-
+      // vầng hào quang xung quanh trái tim
       for (let i = 0; i < haloNumber; i++) {
         const t = Math.random() * 1314 * Math.PI;
         let [x, y] = heartFunction(t, 11.26);
@@ -134,6 +140,7 @@
         }
       }
 
+      // các điểm chính của trái tim (nhịp "đập")
       this.basePoints.forEach(([px, py]) => {
         const [x, y] = this.calcPosition(px, py, ratio);
         const size = Math.floor(Math.random() * 2) + 2;   // randint(2,3)
